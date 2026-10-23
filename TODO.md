@@ -1,14 +1,14 @@
 # BG Weatherstation Spec List
 ## Sensors and capabilities
-[x] Pressure Sensor: BMP280 added and working (Phtevenson shield design needed)
-[x] Temperature and Humidity Sensor: DHT22 added and working (Phtevenson shield design needed)
-[x] Wind Gauge: AS5600 added and working, enclosure needed
-[x] OLED Screen: Displays all data correctly
-[ ] Display button: On press the OLED shows data and shuts down in 5 seconds (POC ready, needs clean code)
-[ ] Anemometer: Hall effect sensors sourced, proper enclosure design and magnets needed
-[X] Power Source: 18650 battery with a TP4056 5v buck converter combo all works
-[ ] Power Button: Needs to be soldered between battery and the TP4056
-[ ] BLE Broadcasting: Device has proper BLE capabilities. I need to code some power efficient broadcasting so that sensor data could be reached from vicinity.
+- [x] Pressure Sensor: BMP280 added and working (Phtevenson shield design needed)
+- [x] Temperature and Humidity Sensor: DHT22 added and working (Phtevenson shield design needed)
+- [x] Wind Gauge: AS5600 added and working, enclosure needed
+- [x] OLED Screen: Displays all data correctly
+- [ ] Display button: On press the OLED shows data and shuts down in 5 seconds (POC ready, needs clean code)
+- [ ] Anemometer: Hall effect sensors sourced, proper enclosure design and magnets needed
+- [X] Power Source: 18650 battery with a TP4056 5v buck converter combo all works
+- [ ] Power Button: Needs to be soldered between battery and the TP4056
+- [ ] BLE Broadcasting: Device has proper BLE capabilities. I need to code some power efficient broadcasting so that sensor data could be reached from vicinity.
 
 ## Software
 
