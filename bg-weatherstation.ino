@@ -11,7 +11,7 @@
 #include <string.h>
 
 #define DISPLAY_BUTTON_PIN        0
-#define SENSOR_READ_INTERVAL_MS   8000 // (times .625 = 5000ms)
+#define SENSOR_READ_INTERVAL_MS   5000 // (times .625 = 5000ms)
 
 #define PIN_SDA                   14
 #define PIN_SCL                   15
@@ -41,7 +41,7 @@ float read_battery_voltage() {
   analogReadResolution(12);
   int rawValue = analogRead(VOLTAGE_PIN);
   float pinVoltage = (rawValue / 4095.0f) * V_REF;
-  return pinVoltage * dr;
+  return pinVoltage * dr * 1.0371f;
 }
 
 float get_battery_percentage(float voltage) {
@@ -88,13 +88,13 @@ struct __attribute__((__packed__)) SensorPayload {
   uint16_t angle;
   float    wind_spd;
   uint32_t pressure;
-  int16_t  temperature;
+  float    temperature;
   uint16_t humidity;
-  float    battery;
+  uint16_t battery;
 };
 
 static_assert(sizeof(SensorPayload) == 20, "SensorPayload must be 20 bytes");
-static SensorPayload current_data = { 0xFFFF, 0, 0.0f, 0, 0, 0, 0.0f };
+static SensorPayload current_data = { 0xFFFF, 0, 0.0f, 0, 0.0f, 0, 0 };
 
 // Fits in 31 bytes total: 3 (Flags) + 6 (Name "BGWS") + 22 (Manufacturer Data) = 31 bytes
 uint8_t advData[31] = {
@@ -226,12 +226,12 @@ void read_all_sensors() {
   sensors_event_t humidity, temp;
   aht.getEvent(&humidity, &temp);
   current_data.humidity    = static_cast<uint16_t>(humidity.relative_humidity);
-  current_data.temperature = static_cast<int16_t>(temp.temperature);
+  current_data.temperature = temp.temperature;
   bmp.takeForcedMeasurement();
-  current_data.pressure    = static_cast<uint32_t>(bmp.seaLevelForAltitude(bmp.readAltitude(baselinePressure), bmp.readPressure()) / 100.0f);
+  current_data.pressure    = static_cast<uint32_t>(bmp.readPressure() / 100.0f);
 
   calculateWindSpeed();
-  current_data.battery     = read_battery_voltage();
+  current_data.battery     = static_cast<uint16_t>(read_battery_voltage());
 }
 
 // ------------------------------------------------------------------------------
@@ -261,12 +261,16 @@ void displayOnISR() {
   }
 }
 
+const uint8_t batteryIcon[] = {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x7e, 0x33, 0xe0, 0xfe, 0x73, 0xf0, 0xc0, 0x60, 0x30, 0xc0, 0xe0, 0x30, 0xc1, 0xc0, 0x30, 0xc1, 0x80, 0x33, 0xc3, 0xfc, 0x33, 0xc3, 0xfc, 0x33, 0xc0, 0x18, 0x33, 0xc0, 0x38, 0x30, 0xc0, 0x70, 0x30, 0xc0, 0x60, 0x70, 0xfc, 0xe7, 0xf0, 0x7c, 0xc7, 0xe0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
 void fill_oled() {
   oled.clearDisplay();
   oled.setTextSize(1);
   oled.setTextColor(WHITE);
 
-  oled.setCursor(95, 20);
+  oled.setCursor(0, 3);
+  oled.print(F("BG/WS"));
+  oled.drawBitmap(104, 0, batteryIcon, 24, 24, 1);
+  oled.setCursor(104, 20);
   oled.print(static_cast<int>(get_battery_percentage(current_data.battery)));
   oled.print(F("%"));
 
@@ -280,8 +284,8 @@ void fill_oled() {
   oled.println(F("%"));
 
   oled.print(F("Wind: "));
-  oled.print(current_data.wind_spd, 1);
-  oled.print(F("m/s "));
+  oled.print(current_data.wind_spd * 60 * 60 / 1000, 1);
+  oled.print(F("km/s "));
   oled.println(wind_dir(current_data.angle));
 
   oled.print(F("Pres: "));
@@ -341,7 +345,7 @@ void setup() {
 
   // Anemometer Interrupt
   pinMode(ANEMO_PIN, INPUT_PULLUP);
-  attachInterrupt(digitalPinToInterrupt(ANEMO_PIN), handleAnemometerPulse, FALLING);
+  attachInterrupt(digitalPinToInterrupt(ANEMO_PIN), handleAnemometerPulse, CHANGE);
 
   // Display Button Interrupt
   pinMode(DISPLAY_BUTTON_PIN, INPUT_PULLUP);
@@ -350,12 +354,12 @@ void setup() {
   // BLE Init
   Serial.println(F("5. Init BLE..."));
 
+  delay(500);
   BTstack.setup("BGWS");
+  BTstack.stopAdvertising();
 
   read_all_sensors();
   updateAdvertisingData();
-  gap_advertisements_enable(1);
-
   bd_addr_t nullAddr = {0};
   gap_advertisements_set_params(
     SENSOR_READ_INTERVAL_MS,
@@ -366,6 +370,8 @@ void setup() {
     ALL_ADV_CHANNELS,
     FILTER_ALLOW_ALL
   );
+  gap_advertisements_enable(1);
+
   Serial.println(F("6. Boot complete!"));
 }
 
