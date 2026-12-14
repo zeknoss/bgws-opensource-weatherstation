@@ -175,3 +175,7 @@ Have fun and good luck!
 ## Notes
 
 - When starting up the device, remember to point the tip of the wind vane to North. The device will zero its location and calculate the wind direction using the initial angle offset
+
+## Credits
+
+My project uses the

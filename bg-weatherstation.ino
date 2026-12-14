@@ -90,7 +90,7 @@ struct __attribute__((__packed__)) SensorPayload {
   uint32_t pressure;
   float    temperature;
   uint16_t humidity;
-  uint16_t battery;
+  float    battery;
 };
 
 static_assert(sizeof(SensorPayload) == 20, "SensorPayload must be 20 bytes");
@@ -231,7 +231,7 @@ void read_all_sensors() {
   current_data.pressure    = static_cast<uint32_t>(bmp.readPressure() / 100.0f);
 
   calculateWindSpeed();
-  current_data.battery     = static_cast<uint16_t>(read_battery_voltage());
+  current_data.battery     = read_battery_voltage();
 }
 
 // ------------------------------------------------------------------------------
