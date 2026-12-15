@@ -52,7 +52,8 @@ class _WeatherStationScreenState extends State<WeatherStationScreen> {
 
         if (mfgData.containsKey(0xFFFF) && (name == 'BGWS' || name.isEmpty)) {
           final parsed = WeatherReading.fromManufacturerBytes(mfgData[0xFFFF]!);
-          if (parsed != null && mounted) {
+
+          if (parsed != null && parsed != _latestReading && mounted) {
             setState(() {
               _latestReading = parsed;
               _lastSeen = DateTime.now();
@@ -66,7 +67,7 @@ class _WeatherStationScreenState extends State<WeatherStationScreen> {
 
     // Continuous scan so 5-second beacon updates arrive live without stopping
     await FlutterBluePlus.startScan(
-      androidScanMode: AndroidScanMode.lowLatency,
+      androidScanMode: AndroidScanMode.balanced,
       continuousUpdates: true,
     );
   }
@@ -104,9 +105,9 @@ class _WeatherStationScreenState extends State<WeatherStationScreen> {
                   Column(
                     mainAxisSize: .min,
                     children: <Widget>[
-                      RotatedBox(quarterTurns: 1, child: batteryIcon(reading != null ? reading.battery : 0)),
+                      RotatedBox(quarterTurns: 1, child: batteryIcon(reading != null ? (reading.battery / 1000) : 0)),
                       Text(
-                        batteryPercentage(reading != null ? reading.battery : 0),
+                        batteryPercentage(reading != null ? (reading.battery / 1000) : 0),
                         style: TextStyle(
                           fontFamily: 'Agdassima',
                           fontSize: 16,
@@ -145,28 +146,32 @@ class _WeatherStationScreenState extends State<WeatherStationScreen> {
                 ],
               ),
             )
-          : ListView(
-              padding: const EdgeInsets.all(20),
-              children: [
-                _metricCard('Temperature', '${reading.temperature.toStringAsFixed(2)} °C', Icons.thermostat),
-                _metricCard('Humidity', '${reading.humidity} %', Icons.water_drop),
-                _metricCard('Wind Speed', '${(reading.windSpeed * 60 * 60 / 1000).toStringAsFixed(1)} km/h', Icons.air),
-                _metricCard('Wind Direction', '${windDir(reading.angle)} (${reading.angle}°)', Icons.explore),
-                _metricCard('Pressure', '${reading.pressure} hPa', Icons.speed),
-                _metricCard('Battery', '${batteryPercentage(reading.battery)} (${reading.battery} V)', Icons.battery_std),
-                if (_lastSeen != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 12),
-                    child: Text(
-                      'Last updated: ${_lastSeen!.hour.toString().padLeft(2, '0')}:'
-                      '${_lastSeen!.minute.toString().padLeft(2, '0')}:'
-                      '${_lastSeen!.second.toString().padLeft(2, '0')}',
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(color: Colors.grey),
-                    ),
-                  ),
-              ],
-            ),
+          :
+            Expanded(
+              child: Center(child: 
+                ListView(
+                  padding: const EdgeInsets.all(20),
+                  children: [
+                    _metricCard('Temperature', '${reading.temperature.toStringAsFixed(2)} °C', Icons.thermostat),
+                    _metricCard('Humidity', '${reading.humidity} %', Icons.water_drop),
+                    _metricCard('Wind Speed', '${(reading.windSpeed * 60 * 60 / 1000).toStringAsFixed(1)} km/h', Icons.air),
+                    _metricCard('Wind Direction', '${windDir(reading.angle)} (${reading.angle}°)', Icons.explore),
+                    _metricCard('Pressure', '${reading.pressure} hPa', Icons.speed),
+                    if (_lastSeen != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 12),
+                        child: Text(
+                          'Last updated: ${_lastSeen!.hour.toString().padLeft(2, '0')}:'
+                          '${_lastSeen!.minute.toString().padLeft(2, '0')}:'
+                          '${_lastSeen!.second.toString().padLeft(2, '0')}',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(color: Colors.grey),
+                        ),
+                      ),
+                  ],
+                ),
+              )
+            )
           ]
         )
       ),
@@ -176,6 +181,7 @@ class _WeatherStationScreenState extends State<WeatherStationScreen> {
   Widget _metricCard(String label, String value, IconData icon) {
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
+      color: Colors.transparent,
       child: ListTile(
         leading: Icon(icon, size: 32),
         title: Text(label),

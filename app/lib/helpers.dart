@@ -60,13 +60,12 @@ String batteryPercentage (double voltage) {
 
   var volts = [4.20, 4.10, 4.00, 3.90, 3.80, 3.70, 3.60, 3.50, 3.40, 3.20];
   var pct   = [100, 90, 75, 60, 45, 30, 15, 8, 3, 0];
-  var numPoints = volts.length / volts[0];
 
-  for (int i = 0; i < numPoints - 1; i++) {
+  for (int i = 0; i < volts.length - 1; i++) {
     if (voltage <= volts[i] && voltage >= volts[i+1]) {
       var segmentLength = volts[i] - volts[i+1];
       var positionInSegment = (voltage - volts[i+1]) / segmentLength;
-      var percentage = pct[i+1] + (positionInSegment * (pct[i] - pct[i+1]));
+      var percentage = (pct[i+1] + (positionInSegment * (pct[i] - pct[i+1]))).toInt();
       return '$percentage%';
     }
   }
@@ -91,8 +90,7 @@ Icon batteryIcon (double voltage) {
       Icons.battery_1_bar_rounded,
       Icons.battery_0_bar_rounded,
     ];
-    var numPoints = volts.length / volts[0];
-    for (int i = 0; i < numPoints - 1; i++) {
+    for (int i = 0; i < volts.length - 1; i++) {
       if (voltage <= volts[i] && voltage >= volts[i+1]) {
         return Icon(bars[i], size: 28);
       }

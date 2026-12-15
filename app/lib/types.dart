@@ -6,7 +6,7 @@ class WeatherReading {
   final int pressure;
   final double temperature;
   final int humidity;
-  final double battery;
+  final int battery;
 
   WeatherReading({
     required this.angle,
@@ -29,7 +29,7 @@ class WeatherReading {
       pressure:    data.getUint32(6, Endian.little),
       temperature: data.getFloat32(10, Endian.little),
       humidity:    data.getUint16(14, Endian.little),
-      battery:     data.getFloat32(16, Endian.little),
+      battery:     data.getUint16(16, Endian.little),
     );
   }
 }
