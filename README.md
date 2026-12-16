@@ -39,7 +39,7 @@ You can put it on a desk or hook it up to a tripod for better stability against 
 - 608ZZ Sealed Metal Bearings (2pcs)
 - SSD1306 128x64 Oled Screen (1pcs)
 - M2 3mm screws (2pcs)
-- Transparent acrylic screen protector (1pcs)
+- Transparent acrylic screen protector (you can download a sample file [here](docs/screen.pdf) (1pcs)
 - IP65+ stainless steel 12mm push button - screen toggle (1pcs)
 - IP65+ stainless steel 12mm latching button - on-off button  (1pcs)
 - TP4056 + booster combo (1pcs)
