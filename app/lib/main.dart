@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:bgws/helpers.dart';
 import 'package:bgws/types.dart';
+import 'package:bgws/widgets/wind-vane.dart';
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:svg_provider/svg_provider.dart';
@@ -37,6 +38,13 @@ class _WeatherStationScreenState extends State<WeatherStationScreen> {
   void initState() {
     super.initState();
     _startScanning();
+    Timer.periodic(const Duration(minutes: 1), (_) async {
+    if (FlutterBluePlus.isScanningNow) {
+      await FlutterBluePlus.stopScan();
+      await _startScanning();
+    }
+  });
+
   }
 
   Future<void> _startScanning() async {
@@ -53,7 +61,7 @@ class _WeatherStationScreenState extends State<WeatherStationScreen> {
         if (mfgData.containsKey(0xFFFF) && (name == 'BGWS' || name.isEmpty)) {
           final parsed = WeatherReading.fromManufacturerBytes(mfgData[0xFFFF]!);
 
-          if (parsed != null && parsed != _latestReading && mounted) {
+          if (parsed != null && mounted && (_latestReading == null || parsed.isNewReading(_latestReading!))) {
             setState(() {
               _latestReading = parsed;
               _lastSeen = DateTime.now();
@@ -67,8 +75,11 @@ class _WeatherStationScreenState extends State<WeatherStationScreen> {
 
     // Continuous scan so 5-second beacon updates arrive live without stopping
     await FlutterBluePlus.startScan(
-      androidScanMode: AndroidScanMode.balanced,
+      androidScanMode: AndroidScanMode.lowLatency,
       continuousUpdates: true,
+      withMsd: [
+        MsdFilter(0xFFFF), // Replace 0xFFFF with your beacon's exact 16-bit company_id
+      ],
     );
   }
 
@@ -117,7 +128,7 @@ class _WeatherStationScreenState extends State<WeatherStationScreen> {
                   ),
 
                   Expanded(
-                    child: Image(image: SvgProvider('assets/logo.svg', size: Size(100, 60)))
+                    child: Image(image: SvgProvider('assets/logo.svg', size: Size(240, 200)), width: 240, height: 100,)
                   ),
 
                   Column(
@@ -153,15 +164,17 @@ class _WeatherStationScreenState extends State<WeatherStationScreen> {
                   padding: const EdgeInsets.all(20),
                   children: [
                     _metricCard('Temperature', '${reading.temperature.toStringAsFixed(2)} °C', Icons.thermostat),
+                    Container(
+                      margin: EdgeInsets.only(bottom: 10),
+                      child: WindVaneWidget(angle: _latestReading?.angle ?? 0, speed: _latestReading?.windSpeed ?? 0, size: 240)
+                    ),
                     _metricCard('Humidity', '${reading.humidity} %', Icons.water_drop),
-                    _metricCard('Wind Speed', '${(reading.windSpeed * 60 * 60 / 1000).toStringAsFixed(1)} km/h', Icons.air),
-                    _metricCard('Wind Direction', '${windDir(reading.angle)} (${reading.angle}°)', Icons.explore),
                     _metricCard('Pressure', '${reading.pressure} hPa', Icons.speed),
                     if (_lastSeen != null)
                       Padding(
                         padding: const EdgeInsets.only(top: 12),
                         child: Text(
-                          'Last updated: ${_lastSeen!.hour.toString().padLeft(2, '0')}:'
+                          'Last Change: ${_lastSeen!.hour.toString().padLeft(2, '0')}:'
                           '${_lastSeen!.minute.toString().padLeft(2, '0')}:'
                           '${_lastSeen!.second.toString().padLeft(2, '0')}',
                           textAlign: TextAlign.center,

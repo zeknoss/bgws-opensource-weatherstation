@@ -1,5 +1,7 @@
 # BG Weatherstation
 
+![alt text](docs/bgws-open-source-weatherstation.jpg)
+
 BG Weatherstation is a DIY project by moi. It can measure wind speed, wind direction, humidity, atmospheric pressure and temperature.
 
 Runs on a single 18650 battery, it features an OLED screen that shows all the data along with battery level.
@@ -176,6 +178,18 @@ Have fun and good luck!
 
 - When starting up the device, remember to point the tip of the wind vane to North. The device will zero its location and calculate the wind direction using the initial angle offset
 
+## Companion App
+
+![alt text](docs/bgws-app-screenshot.jpg)
+
+I also created a mobile app on Flutter (currently only supports Android, I don't have a Mac) that serves as a companion to the weatherstation. This way you won't need to look on the physical display of the device and access the readings remotely.
+
+You can download it from releases or clone the repo and customize it to your needs.
+
 ## Credits
 
-My project uses the
+My project uses the [calibrated anemometer](https://www.printables.com/model/1574653-anemometer) design by [@firstgizmo](https://www.printables.com/@firstgizmo) on Printables. Shout out and huge thanks to him for all his support on this project!
+
+## Contributions
+
+If you wish to support the project, just open a feature request issue or create a pull request. I appreciate any feedback and ideas.

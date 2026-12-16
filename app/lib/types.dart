@@ -17,6 +17,17 @@ class WeatherReading {
     required this.battery,
   });
 
+  bool isNewReading (WeatherReading other) {
+    if (identical(this, other)) return false;
+    return (
+      other.angle != angle ||
+      other.windSpeed != windSpeed ||
+      other.pressure != pressure ||
+      other.temperature != temperature ||
+      other.humidity != humidity
+    );
+  }
+
   // Unpacks the 18 bytes after Company ID 0xFFFF in little-endian format
   static WeatherReading? fromManufacturerBytes(List<int> bytes) {
     if (bytes.length < 18) return null;
