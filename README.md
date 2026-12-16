@@ -2,7 +2,7 @@
 
 ![alt text](docs/bgws-open-source-weatherstation.jpg)
 
-BG Weatherstation is a DIY project by moi. It can measure wind speed, wind direction, humidity, atmospheric pressure and temperature.
+[BG Weatherstation](https://www.printables.com/model/1961409-bgws-open-source-portable-weatherstation) is a DIY project by moi. It can measure wind speed, wind direction, humidity, atmospheric pressure and temperature.
 
 Runs on a single 18650 battery, it features an OLED screen that shows all the data along with battery level.
 
